@@ -1,9 +1,9 @@
-# CI/CD
+# CI/CD using Github Actions on Ragbit project
 
-**part 1 - setup pre-committ**
+**part 1 - overview of github actions and CI/CD**
 
-<a href="" target="_blank">
-  <img src="https://github.com/kokchun/assets/blob/main/ai_engineering/.png?raw=true" alt=" pre-committ" width="600">
+<a href="https://youtu.be/UdZ6vaz0c2o" target="_blank">
+  <img src="https://github.com/kokchun/assets/blob/main/ci_cd/github_actions_overview.png?raw=true" alt="github actions ci cd overview" width="600">
 </a>
 
 **part 2 - CI with Github Actions**
