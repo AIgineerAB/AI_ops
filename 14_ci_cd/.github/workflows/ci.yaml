@@ -1,0 +1,94 @@
+name: CI Workflow
+
+on:
+    pull_request:
+        branches:
+            - main
+
+jobs:
+    lint:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Install uv
+              uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+              with:
+                  python-version: "3.13"
+
+            - run: uv sync --all-packages
+
+            - name: Ruff lint
+              run: uv run ruff check .
+
+            - name: Ruff format check
+              run: uv run ruff format --check .
+
+    evals-tests:
+        runs-on: ubuntu-latest
+        needs: lint
+        env:
+            NVIDIA_API: ${{ secrets.NVIDIA_API }}
+            COHERE_API_KEY: ${{ secrets.COHERE_API_KEY }}
+            LOGFIRE_TOKEN: ${{ secrets.LOGFIRE_TOKEN }}
+        steps:
+            - uses: actions/checkout@v7 # checkouts code in the runner
+
+            - name: Install uv and create virtual environments
+              uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+              with:
+                  python-version: "3.13"
+            - run: uv sync --all-packages
+
+            - name: Start backend
+              working-directory: backend/src/backend
+              # in CI each step in its own shell ->  no hangup -> process keeps running
+              # output redirect stdout tolog and stderr to stdout -> goes into log
+              run: nohup uv run uvicorn api:app --host 0.0.0.0 --port 8000 > ../../../uvicorn.log 2>&1 &
+
+            - name:
+                  Check backend
+                  # wait 4 sec between each retry
+              run: curl --fail --retry 15 --retry-delay 4 --retry-all-errors http://localhost:8000/docs
+
+            - name: Show backend logs
+              if: always()
+              run: cat uvicorn.log
+
+            - name: Run evals tests
+              working-directory: tests
+              run: uv run evals.py
+
+    docker-test:
+        runs-on: ubuntu-latest
+        needs: evals-tests
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Create .env from secrets
+              run: |
+                  echo "NVIDIA_API=${{ secrets.NVIDIA_API }}" >> .env
+                  echo "COHERE_API_KEY=${{ secrets.COHERE_API_KEY }}" >> .env
+                  echo "LOGFIRE_TOKEN=${{ secrets.LOGFIRE_TOKEN }}" >> .env
+
+            - name: Start backend
+              run: docker compose up -d --build backend
+
+            - name: Check backend responds
+              run: curl --fail --retry 15 --retry-delay 4 --retry-all-errors http://localhost:8000/docs
+
+            - name: Start frontend
+              run: docker compose up -d --build frontend
+
+            - name: Check frontend responds
+              run: curl --fail --retry 15 --retry-delay 4 --retry-all-errors http://localhost:8501/
+
+            - name: Show logs on failure
+              if: failure()
+              run: |
+                  docker compose ps -a
+                  docker compose logs --tail=200
+
+            - name: Tear down
+              if: always()
+              run: docker compose down -v
