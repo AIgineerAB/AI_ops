@@ -17,3 +17,42 @@
   <img src="https://github.com/kokchun/assets/blob/main/ai_engineering/.png?raw=true" alt="CD for deploying to Azure" width="600">
 </a>
 
+## Setup 
+
+Install ruff to your dev packages - go to the root of your repo and run 
+
+```bash
+uv add --dev ruff
+```
+
+Also add pre-commit to your pyproject.toml and the following 
+
+```toml
+[dependency-groups]
+dev = ["ruff>=0.17.6", "pre-commit"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = [
+    "E",  # pycodestyle errors, E501 line too long, E711 comparison to None
+    "F",  # pyflakes, F401 - imported but unused, F841 - local variable assigned but not used
+    "I",  # import sorting
+    "B",  # bugbear - design problems
+    "UP", # pyupgrade - modernize code
+]
+```
+
+Then to install pre-commit 
+```bash
+uv sync --all-packages
+```
+
+Now add the rules to .pre-commit-config.yaml in the root and install the pre-commit hooks 
+```
+uv run pre-commit install
+```
+
+
