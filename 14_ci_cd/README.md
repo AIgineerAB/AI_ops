@@ -11,10 +11,16 @@
 <a href="https://youtu.be/qDODxrPKbQg" target="_blank">
   <img src="https://github.com/kokchun/assets/blob/main/ci_cd/ci_rag.png?raw=true" alt="CI for linting and testing" width="600">
 
-**part 3 - CD with Github Actions**
+**part 3 - CD with Github Actions - ACR and Webapp**
+
+<a href="https://youtu.be/eYAf7D_HJio" target="_blank">
+  <img src="https://github.com/kokchun/assets/blob/main/ci_cd/cd_rag_1.png?raw=true" alt="CD for deploying to Azure" width="600">
+</a>
+
+**part 4 - CD with Github Actions - ACA**
 
 <a href="" target="_blank">
-  <img src="https://github.com/kokchun/assets/blob/main/ai_engineering/.png?raw=true" alt="CD for deploying to Azure" width="600">
+  <img src="https://github.com/kokchun/assets/blob/main/ci_cd/cd_rag_2.png?raw=true" alt="CD for deploying to Azure" width="600">
 </a>
 
 ## Setup 
