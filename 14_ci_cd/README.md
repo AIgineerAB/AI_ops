@@ -51,7 +51,7 @@ uv sync --all-packages
 ```
 
 Now add the rules to .pre-commit-config.yaml in the root and install the pre-commit hooks 
-```
+```bash
 uv run pre-commit install
 ```
 
