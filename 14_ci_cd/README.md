@@ -8,8 +8,8 @@
 
 **part 2 - CI with Github Actions**
 
-<a href="" target="_blank">
-  <img src="https://github.com/kokchun/assets/blob/main/ai_engineering/.png?raw=true" alt="CI for linting and testing" width="600">
+<a href="https://youtu.be/qDODxrPKbQg" target="_blank">
+  <img src="https://github.com/kokchun/assets/blob/main/ci_cd/ci_rag.png?raw=true" alt="CI for linting and testing" width="600">
 
 **part 3 - CD with Github Actions**
 
