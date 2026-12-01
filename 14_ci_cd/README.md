@@ -17,10 +17,10 @@
   <img src="https://github.com/kokchun/assets/blob/main/ci_cd/cd_rag_1.png?raw=true" alt="CD for deploying to Azure" width="600">
 </a>
 
-**part 4 - CD with Github Actions - ACA**
+**part 4 - CD with Github Actions - ACA with Managed Identity**
 
-<a href="" target="_blank">
-  <img src="https://github.com/kokchun/assets/blob/main/ci_cd/cd_rag_2.png?raw=true" alt="CD for deploying to Azure" width="600">
+<a href="https://youtu.be/caPM_N5Y6P0" target="_blank">
+  <img src="https://github.com/kokchun/assets/blob/main/ci_cd/rag_cd_2.png?raw=true" alt="CD for deploying to Azure" width="600">
 </a>
 
 ## Setup 

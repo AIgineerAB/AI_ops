@@ -1,0 +1,53 @@
+name: CD Workflow
+
+on:
+    push:
+        branches:
+            - main
+
+permissions:
+    id-token: write # for the workflow to get the OIDC token
+    contents: read # for the workflow to read the codes
+
+jobs:
+    push-azure-acr:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Build images
+              run: |
+                  docker compose build backend
+                  docker compose build frontend
+
+            - name: Login to acr
+              uses: azure/docker-login@v1
+              with:
+                  login-server: ${{ secrets.REGISTRY_URL }}
+                  username: ${{ secrets.REGISTRY_USERNAME }}
+                  password: ${{ secrets.REGISTRY_PASSWORD }}
+
+            - name: Tag and push images
+              run: |
+                  # BACKEND
+                  docker tag ${{ secrets.REGISTRY_USERNAME }}.azurecr.io/backend:latest ${{ secrets.REGISTRY_USERNAME }}.azurecr.io/backend:${{ github.sha }}
+                  docker push ${{ secrets.REGISTRY_USERNAME }}.azurecr.io/backend:latest
+                  docker push ${{ secrets.REGISTRY_USERNAME }}.azurecr.io/backend:${{ github.sha }}
+
+                  # FRONTEND
+                  docker push ${{ secrets.REGISTRY_USERNAME }}.azurecr.io/frontend:latest
+
+            - name: Log in to Azure
+              uses: azure/login@v2
+              with:
+                  client-id: ${{ secrets.AZURE_CLIENT_ID }}
+                  tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+                  subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+            - name: Deploy backend to Container App
+              uses: azure/container-apps-deploy-action@v1
+              with:
+                  acrName: ${{ secrets.REGISTRY_USERNAME }}
+                  containerAppName: ragbit-api
+                  resourceGroup: rg-ragbit
+                  imageToDeploy: ${{ secrets.REGISTRY_USERNAME }}.azurecr.io/backend:${{ github.sha }}
